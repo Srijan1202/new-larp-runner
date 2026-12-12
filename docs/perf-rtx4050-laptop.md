@@ -242,6 +242,13 @@ Measured on the title's threads, per frame, over a 5.5 min session:
 - Copies rose (joins stop at a block's end, and each lane joins only its own copies): ~1 ms more of recording on the submission thread.
 - Half the waiting is left. Some blocks are written by several threads at once, and a thread preempted while holding a lane's lock (the CPU is oversubscribed) holds up the others. 16 lanes are tested next.
 
+| Session | Time in announcements | Waiting | Holding | Copy calls | Recording | fps median | p10 | Shown | Draws |
+|---|---|---|---|---|---|---|---|---|---|
+| 16 lanes (2026-12-11) | **~27.7 ms** | **~14.1 ms** | ~12.2 ms | ~3,990 | 2.4 ms | 11.9 | **11.1** | 23.8 | **8,615** |
+
+- **16 lanes took a little more off** (about 3 ms of announcing a frame) in an even heavier scene, with the best p10 so far. Kept (`LARP_FEED_LANES=16`).
+- The frame is ~80 ms, but the recording threads are busy only ~37 ms and the CPU is about half loaded, so the frame is mostly waiting on dependencies. `LARP_STACKS` (now in release builds) with `tools/perf/stack-profile.py` is the next step to find what it waits on.
+
 ## Expectations
 
 25–30 fps needs a 33–40 ms frame; today it is 70 ms, and about 45 ms of that is the title's own CPU work.
